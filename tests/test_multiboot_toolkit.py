@@ -9,6 +9,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 import uuid
 import zlib
@@ -290,6 +291,26 @@ class TestMenuBuilder(unittest.TestCase):
         v_over = validate_unixnu_toml(too_many_picker)
         self.assertFalse(v_over["passed"])
         self.assertTrue(any("PICKER_MAX_OS=6" in e for e in v_over["errors"]))
+
+    def test_picker_defaults_to_chinese_with_recovery_and_edl_utilities(self):
+        text = generate_multiboot_unixnu_toml(["macos", "android"])
+        doc = tomllib.loads(text)
+        self.assertEqual(doc["ui"]["lang"], "zh")
+        self.assertEqual(doc["ui"]["theme"], "picker")
+        by_id = {e["id"]: e for e in doc["entry"]}
+        self.assertEqual(list(by_id), ["macos", "android", "reset", "shutdown", "fastboot", "recovery", "edl"])
+        for action in ("reset", "shutdown", "fastboot", "recovery", "edl"):
+            self.assertEqual(by_id[action]["type"], "action")
+            self.assertEqual(by_id[action]["action"], action)
+        self.assertEqual(by_id["recovery"]["title"], "Recovery")
+        self.assertEqual(by_id["edl"]["title"], "EDL 9008")
+        check = validate_unixnu_toml(text)
+        self.assertTrue(check["passed"], check)
+        # Utilities are not operating systems: the picker's 6-OS cap still counts only macOS and Android.
+        self.assertEqual(check["summary"]["os_ids"], ["macos", "android"])
+
+        en = tomllib.loads(generate_multiboot_unixnu_toml(["macos"], lang="en"))
+        self.assertEqual(en["ui"]["lang"], "en")  # switching control survives; English remains selectable
 
     def test_validator_catches_watchdog_timeout_and_missing_ext4(self):
         bad_timeout = (

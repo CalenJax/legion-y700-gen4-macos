@@ -373,7 +373,7 @@ def stage_multiboot_esp_and_kits(
     default_os: str | None = None,
     timeout: int | None = None,
     theme: str | None = None,
-    lang: str = "en",
+    lang: str = "zh",
     include_installer_entry: bool = False,
     build_esp_fat: bool = False,
     allow_experimental: bool = False,

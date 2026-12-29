@@ -634,6 +634,11 @@ reboot_reason_ppid = 0x071
 reboot_reason_offset = 0x48
 reboot_reason_shift = 1
 reboot_mode_bootloader = 0x02
+reboot_mode_recovery = 0x01
+# Qualcomm download cookie: stock UEFI ConfigurationMapLib DloadCookieAddr/DloadCookieValue and the
+# qcom_scm set_dload_mode value, in the TCSR MMIO window (0x01F00000..0x02000000) the firmware maps uncached.
+dload_cookie_addr = 0x01FD9000
+dload_cookie_value = 0x10
 
 # Verified TB322FC camera board contract (Phase C0 live WL2868C probe on c7af8daa +
 # refs/unixnu-elden/drivers/EldenCamera + tb322fc-linux-kernel gc08a8.c).

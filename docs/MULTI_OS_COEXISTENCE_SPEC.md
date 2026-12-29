@@ -45,7 +45,7 @@ Qualcomm XBL -> ABL (Route 1 Locked-BL Green Lock [AOSP testkey] OR Route 2 Unlo
                          ├─▶ [Tier 1] Android (type="action", action="android" -> writes SDAM2 0x071@0x50 & cold resets)
                          ├─▶ [Tier 2] iPadOS  (type="efi",   /EFI/IPADOS/UniXNU-iPadOS.efi -> DarwinBoot.efi + ipados part)
                          ├─▶ [Tier 3] Windows (type="efi",   /EFI/Microsoft/Boot/bootmgfw.efi [requires ACPI-enabled UEFI])
-                         └─▶ [Rescue] Installer / Restart / Power off / Fastboot
+                         └─▶ [Rescue] Installer / Restart / Power off / Fastboot / Recovery / EDL 9008
 ```
 
 ### 2.2 Critical Hardware & Firmware Contracts Verified in Source Code
@@ -65,6 +65,7 @@ Qualcomm XBL -> ABL (Route 1 Locked-BL Green Lock [AOSP testkey] OR Route 2 Unlo
 5. **`UniXNU.efi` 3K Rotated Graphical Touch Picker (`BootHandoff.h`, `PickerLogic.h`, `UiPicker.c`, `ErhaiTouch.c`)**:
    - `FilterUninstalledEntries()` (`BootHandoff.h:406-413`) keeps custom entry IDs (`ipados`, `windows`, `installer`) untouched while excluding them from automatic fallback countdown (so experimental OSes can never hijack primary OS recovery).
    - Upgraded `UiPicker.c` + `PickerLogic.h` detect `TB322FC`'s portrait `1904×3040` GOP (`picker_is_portrait_rotatable`) and rotate the graphical card picker 90° CW in software to `3040×1904` landscape (`PICKER_MAX_OS = 6`), matching macOS `native-gop-display-rotate=90` and supporting 1–6 OS cards in one row.
+   - Picker v3 defaults the UI to Chinese (`lang = "zh"`, switchable to English), remembers the last started OS in an independent 4 KiB `macos_nvram` slot (offset 8192) as the next default, shows `UniXNU X CalenJax` in the header, and adds Recovery / EDL 9008 utility pills (`reboot-reason 0x01` and TCSR download cookie `0x1FD9000 = 0x10` with MMIO mapping + read-back checks). The five utility pills plus the language pill fold into two centred rows on 1600 px-wide screens and stay one row on 3040×1904.
    - To preserve 100% zero-proprietary-firmware compliance inside distributed `UniXNU.efi`, `ErhaiTouch.c` loads `/EFI/UniXNU/touch.bin` at runtime from `macos_esp` (`--touch-fw <novatek_ts_csot_3k_fw.bin>`), dynamically validates NT36536 headers, rejects banned OnePlus CRCs (`0xa6b863ae` / `0xdf14ad7e`), and maps portrait sensor coordinates via the exact 90° inverse (`lx = 3039 - raw_y`, `ly = raw_x`). When `/EFI/UniXNU/touch.bin` is absent, hardware Volume+/Volume-/Power keys remain active seamlessly.
    - `[boot].fallback_timeout` must stay in `1..15 s` to avoid tripping the `30 s` Gunyah hardware watchdog bark.
    - Linux entries require **all 4 files** (`/boot/elden/{vmlinuz,initrd.img,dtb,cmdline}`) on the `linux_rootfs` ext4 partition, AND Linux must run `boot-switch clear-attempts` on boot (`elden-linux-boot-healthy.service`) or `macos_nvram` Boot Guard will pause Linux auto-boot after 2 boots.

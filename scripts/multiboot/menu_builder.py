@@ -38,6 +38,8 @@ UTILITY_ACTIONS = (
     ("reset", "Restart", "reset"),
     ("shutdown", "Power off", "shutdown"),
     ("fastboot", "Fastboot", "fastboot"),
+    ("recovery", "Recovery", "recovery"),
+    ("edl", "EDL 9008", "edl"),
 )
 
 # USB debug tokens (SECURITY.md): release configs keep these off unless explicitly requested
@@ -122,7 +124,7 @@ def generate_multiboot_unixnu_toml(
     fallback_timeout: int = DEFAULT_FALLBACK_TIMEOUT,
     title: str = "Lenovo Legion Y700 Gen 4",
     theme: str | None = None,
-    lang: str = "en",
+    lang: str = "zh",
     scale: int | None = None,
     macos: MacosMenuSpec | None = None,
     linux: LinuxMenuSpec | None = None,
@@ -324,7 +326,7 @@ def validate_unixnu_toml(text: str) -> dict:
 
     seen_ids: set[str] = set()
     os_entries: list[dict] = []
-    util_actions = {"reset", "shutdown", "fastboot", "exit", "tools"}
+    util_actions = {"reset", "shutdown", "fastboot", "recovery", "edl", "exit", "tools"}
     for idx, e in enumerate(entries, 1):
         eid = e.get("id")
         if not eid or not isinstance(eid, str):
